@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm 版本" src="https://img.shields.io/npm/v/@mnemon-dev/mnemon?label=npm" /></a>
+  <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm 累计下载量" src="https://img.shields.io/npm/dt/@mnemon-dev/mnemon?label=%E7%B4%AF%E8%AE%A1%E4%B8%8B%E8%BD%BD" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/releases/latest"><img alt="GitHub 发布版本" src="https://img.shields.io/github/v/release/mnemon-dev/mnemon" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/stargazers"><img alt="GitHub 收藏数" src="https://img.shields.io/github/stars/mnemon-dev/mnemon?label=stars" /></a>
   <a href="https://go.dev/"><img alt="Go 1.24+" src="https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&amp;logoColor=white" /></a>
@@ -136,6 +137,12 @@ ZCode 会将 Mnemon skill 安装到 `~/.zcode/skills/`，并在
 模型调用前会收到 recall 指引，停止时会评估 durable-memory 回写。不加
 `--global` 时只安装项目 skill，因为 ZCode 当前不会执行项目级 hooks 配置。
 
+Stop hook 优先检查 `stop_hook_active`，避免重复提醒。完成标记兼容 `mnemon`、
+`durable memory`、`持久记忆` 和 `写入记忆`；提醒会要求在评估结果中包含
+`[mnemon]`，以支持任意语言。Windows hooks 显式以 UTF-8 解码 stdin，含中文
+标记的 PowerShell 脚本带 UTF-8 BOM，以兼容 Windows PowerShell 5.1。
+重新运行 setup 并开启新的 ZCode 会话，即可更新已安装的 hooks。
+
 ### [MiniMax Code](https://github.com/MiniMax-AI/minimax-code)
 
 ```bash
@@ -209,6 +216,10 @@ OpenCode 会将 mnemon skill 部署到 `.opencode/skills/`，通过
 `opencode.json` 的 `instructions` 注册生成的 guide，并在
 `.opencode/plugins/` 安装原生 plugin。该 plugin 会在聊天请求前注入
 recall context，并在 session compaction 中加入 Mnemon guidance。
+
+该 plugin 支持 OpenCode v2 和 v1.18.29 及以上版本。更新 Mnemon 后，
+请按原安装范围重新运行 setup（用户级安装加 `--global`），再重启 OpenCode
+以替换旧 plugin。运行环境要求见 [OpenCode 配置说明](USAGE.md#opencode)。
 
 ### [OpenClaw](https://github.com/openclaw/openclaw)
 
