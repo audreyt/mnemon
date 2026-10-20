@@ -8,8 +8,9 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm 版本" src="https://img.shields.io/npm/v/@mnemon-dev/mnemon?label=npm" /></a>
-  <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm 累计下载量" src="https://img.shields.io/npm/dt/@mnemon-dev/mnemon?label=%E7%B4%AF%E8%AE%A1%E4%B8%8B%E8%BD%BD" /></a>
+  <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm 累计下载量" src="https://img.shields.io/npm/dt/@mnemon-dev/mnemon?label=npm%20%E4%B8%8B%E8%BD%BD" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/releases/latest"><img alt="GitHub 发布版本" src="https://img.shields.io/github/v/release/mnemon-dev/mnemon" /></a>
+  <a href="https://github.com/mnemon-dev/mnemon/releases"><img alt="GitHub Release 累计下载量" src="https://img.shields.io/github/downloads/mnemon-dev/mnemon/total?label=GitHub%20%E7%B4%AF%E8%AE%A1%E4%B8%8B%E8%BD%BD" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/stargazers"><img alt="GitHub 收藏数" src="https://img.shields.io/github/stars/mnemon-dev/mnemon?label=stars" /></a>
   <a href="https://go.dev/"><img alt="Go 1.24+" src="https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&amp;logoColor=white" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mnemon-dev/mnemon/actions/workflows/ci.yml/badge.svg" /></a>
@@ -437,6 +438,10 @@ Sub-agent 委派是可选执行策略。当 runtime 支持时，主 agent 可以
 | `MNEMON_JUDGE_ENDPOINT` | `http://localhost:11434` | System One 基础 URL，请求发往 `{endpoint}/v1/systemone`；云端端点会收到查询以及被判断记忆的文本 |
 | `MNEMON_JUDGE_API_KEY` | *（无）* | 云端 System One 端点的 Bearer 令牌 |
 | `MNEMON_JUDGE_TIMEOUT` | `15s` | 单次判断的总时间预算（Go duration） |
+| `MNEMON_EXTRACT_MODEL` | *（空 = 禁用）* | 抽取模型（如 `clairic`）；`remember` 与 `import` 对未带实体的记忆调用它抽取实体 |
+| `MNEMON_EXTRACT_ENDPOINT` | *（无，必填）* | 抽取请求 POST 的完整 URL；云端端点会收到这些记忆的全文 |
+| `MNEMON_EXTRACT_API_KEY` | *（无）* | 抽取端点的 Bearer 令牌 |
+| `MNEMON_EXTRACT_TIMEOUT` | `15s` | 单次抽取的时间预算（Go duration） |
 
 每次自动删除均为软删除，以 `prune` 操作记录到 oplog，并通过触发命令的
 `auto_pruned_ids` 字段返回具体 ID。

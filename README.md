@@ -8,8 +8,9 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm version" src="https://img.shields.io/npm/v/@mnemon-dev/mnemon?label=npm" /></a>
-  <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm downloads" src="https://img.shields.io/npm/dt/@mnemon-dev/mnemon?label=downloads%20total" /></a>
+  <a href="https://www.npmjs.com/package/@mnemon-dev/mnemon"><img alt="npm downloads" src="https://img.shields.io/npm/dt/@mnemon-dev/mnemon?label=npm%20downloads" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/mnemon-dev/mnemon" /></a>
+  <a href="https://github.com/mnemon-dev/mnemon/releases"><img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/mnemon-dev/mnemon/total?label=GitHub%20downloads" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mnemon-dev/mnemon?label=stars" /></a>
   <a href="https://go.dev/"><img alt="Go 1.24+" src="https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&amp;logoColor=white" /></a>
   <a href="https://github.com/mnemon-dev/mnemon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mnemon-dev/mnemon/actions/workflows/ci.yml/badge.svg" /></a>
@@ -59,6 +60,25 @@ Memory has a **compound interest effect** — the longer it accumulates, the gre
 </p>
 
 See [Design & Architecture](docs/DESIGN.md) for details.
+
+## Web knowledge workspace
+
+Browse the knowledge accumulated by your agents in a standalone local website:
+
+```sh
+mnemon web
+# Open http://127.0.0.1:8484
+```
+
+Explore a searchable memory library, readable memory pages, a relationship graph,
+entities, and recorded activity. Select a memory store in the sidebar while agents
+continue writing through the existing CLI. Browsing preserves memory content,
+access counts, retention weights, and the CLI's active-store selection.
+
+Use `mnemon web --store <name> --port 8485` to choose the initial store and port.
+The interface ships inside the Mnemon executable and uses bundled local assets.
+See the [web workspace guide](docs/development/web-workspace.md) for usage,
+live-read behavior, and frontend development.
 
 ## Quick Start
 
@@ -548,6 +568,29 @@ warning to stderr and returns normal output.
 > `MNEMON_JUDGE_ENDPOINT`. A cloud endpoint therefore receives that text; keep
 > the default local Ollama endpoint if memories must not leave the machine.
 
+**Entity extraction model** (optional, opt-in by environment):
+
+| Environment Variable | Default | Description |
+|---|---|---|
+| `MNEMON_EXTRACT_MODEL` | *(empty = disabled)* | System One extraction model name, e.g. `clairic` |
+| `MNEMON_EXTRACT_ENDPOINT` | *(none, required)* | Full URL that requests are POSTed to, e.g. `https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/run/@cf/cloudflare/clairic` |
+| `MNEMON_EXTRACT_API_KEY` | *(none)* | Bearer token, e.g. a Cloudflare API token with Workers AI access |
+| `MNEMON_EXTRACT_TIMEOUT` | `15s` | Time budget for one extraction (Go duration) |
+
+When `MNEMON_EXTRACT_MODEL` is set, `mnemon remember` and `mnemon import` ask
+the model for the entities of every memory that arrives without any (no
+`--entities` in `merge` mode, or `--entity-mode auto`). Mnemon keeps only names
+that appear in the memory verbatim as whole tokens. They replace the all-caps
+acronym guess; CamelCase, file path, URL, @mention, title-mark, dictionary, and
+known-entity matches still apply. Memories that arrive with entities, and
+`recall` queries, are unchanged. If the model is missing or fails, mnemon
+prints a one-line warning to stderr and falls back to heuristic extraction;
+`import` stops asking after the first failure.
+
+> **Privacy:** extraction sends the full text of each such memory to
+> `MNEMON_EXTRACT_ENDPOINT`. Leave `MNEMON_EXTRACT_MODEL` unset if memories must
+> not leave the machine.
+
 ## Development
 
 ```bash
@@ -576,11 +619,11 @@ See [Development and Deployment](docs/DEPLOYMENT.md) for Docker, Compose, Ollama
 
 ## Star History
 
-<a href="https://star-history.dera.page/#mnemon-dev/mnemon">
+<a href="https://www.star-history.com/?repos=mnemon-dev%2Fmnemon&type=timeline&legend=bottom-right">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=mnemon-dev/mnemon&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=mnemon-dev/mnemon" />
-   <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=mnemon-dev/mnemon" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=mnemon-dev/mnemon&type=timeline&theme=dark&legend=bottom-right" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=mnemon-dev/mnemon&type=timeline&legend=bottom-right" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=mnemon-dev/mnemon&type=timeline&legend=bottom-right" />
  </picture>
 </a>
 

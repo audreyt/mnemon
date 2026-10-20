@@ -18,6 +18,7 @@ Mnemon runs locally and stores data in `~/.mnemon/`. Key security considerations
 - **Hook scripts** — shell scripts executed by the LLM CLI at lifecycle events; written with `0755` permissions.
 - **Embedding provider connection** — optional requests send insight or query text to the configured Ollama or OpenAI-compatible server. The default local Ollama endpoint does not use TLS. If `MNEMON_EMBED_ENDPOINT` points outside a trusted local network, use HTTPS to protect content and any `MNEMON_EMBED_API_KEY` bearer token in transit.
 - **Decision-model judge connection** — only when `--judge` is passed and `MNEMON_JUDGE_MODEL` is set, `recall` and `remember` send the query and the text of the judged memories to `MNEMON_JUDGE_ENDPOINT`. A cloud endpoint therefore receives that text. The default local Ollama endpoint does not use TLS; use HTTPS for any other endpoint to protect content and the `MNEMON_JUDGE_API_KEY` bearer token.
+- **Entity extraction model connection** — only when `MNEMON_EXTRACT_MODEL` is set, `remember` and `import` send the full text of each memory stored without entities to `MNEMON_EXTRACT_ENDPOINT`. A cloud endpoint therefore receives that text. Use HTTPS to protect content and the `MNEMON_EXTRACT_API_KEY` bearer token.
 
 ## Supported Versions
 

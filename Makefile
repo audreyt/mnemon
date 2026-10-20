@@ -24,6 +24,7 @@ DETERMINISTIC_PKGS := \
 	./internal/agency/authority \
 	./internal/agency/artifact \
 	./internal/memory/embed \
+	./internal/memory/extract \
 	./internal/memory/graph \
 	./internal/memory/importdraft \
 	./internal/memory/judge \
@@ -33,6 +34,8 @@ DETERMINISTIC_PKGS := \
 	./internal/memory/setup \
 	./internal/memory/setup/assets \
 	./internal/memory/store \
+	./internal/memory/web \
+	./web \
 	./test/mnemond/architecture \
 	./test/mnemond/observer \
 	./test/mnemond/domainops/trace

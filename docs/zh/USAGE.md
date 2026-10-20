@@ -109,6 +109,24 @@ mnemon setup --eject --target claude-code
 shell 命令会收到 `MNEMON_OPENCODE=1`。CLI 不可用或调用失败不会阻断对话，
 每次调用的超时上限为五秒。
 
+### Pi
+
+更新 Mnemon 后，在项目中重新运行 `mnemon setup --target pi --yes`；若原来是
+用户级安装，则加 `--global`，然后启动新 Pi session 或运行 `/reload`。
+项目配置写入 `.pi/`；用户级配置使用非空的 `PI_CODING_AGENT_DIR`，否则使用
+用户目录下的 `.pi/agent/`。该变量支持原生路径和 `~/` 路径，安装与卸载使用
+同一目录。Windows 上即使未设置 `HOME`，也会使用用户 profile 目录。
+
+Pi 读取独立的 `~/.mnemon/prompt/pi/guide.md`，或
+`$MNEMON_DATA_DIR/prompt/pi/guide.md`，通过自身的 bash 工具直接执行记忆命令。
+其他集成继续使用共享的 `prompt/guide.md`；安装任一宿主不会覆盖另一份指引。
+Pi 不会回退到旧的共享指引，请重新运行 setup 安装新文件。
+
+请确保 Pi 的 `PATH` 能找到 `mnemon`。扩展在 Unix 和 Windows 上均支持原生
+可执行文件及标准 npm 全局或本地安装，会直接定位 npm 的平台二进制，不调用
+shell 或 `.cmd` shim。状态查询上限为五秒，输出上限为 256 KiB。查询缺失或
+失败时不阻断对话，并显示通用的记忆启用提示。
+
 ---
 
 ## Memory CLI 命令
@@ -364,6 +382,10 @@ open graph.html
 | `MNEMON_JUDGE_ENDPOINT` | `http://localhost:11434` | System One 基础 URL，请求发往 `{endpoint}/v1/systemone`；云端端点会收到查询以及被判断记忆的文本 |
 | `MNEMON_JUDGE_API_KEY` | （无） | 云端 System One 端点的 Bearer 令牌 |
 | `MNEMON_JUDGE_TIMEOUT` | `15s` | 单次判断的总时间预算（Go duration） |
+| `MNEMON_EXTRACT_MODEL` | （空 = 禁用） | 抽取模型（如 `clairic`）；`remember` 与 `import` 对未带实体的记忆调用它抽取实体，只保留在记忆中完整出现的名称，并以之取代全大写缩写猜测 |
+| `MNEMON_EXTRACT_ENDPOINT` | （无，必填） | 抽取请求 POST 的完整 URL；云端端点会收到这些记忆的全文 |
+| `MNEMON_EXTRACT_API_KEY` | （无） | 抽取端点的 Bearer 令牌 |
+| `MNEMON_EXTRACT_TIMEOUT` | `15s` | 单次抽取的时间预算（Go duration） |
 | `MNEMON_MAX_INSIGHTS` | `1000` | 触发自动清理的活跃洞察数量上限；设为 `0` 可关闭自动清理 |
 | `MNEMON_AUTO_PRUNE_MIN_AGE` | `24h` | 可被自动清理前的最短存活时间；支持 `24h`、整数天 `7d`，设为 `0` 可关闭保护期 |
 

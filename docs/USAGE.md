@@ -117,6 +117,27 @@ and is cleared on plugin unload. Compaction receives the durable-memory
 guidance, and shell commands receive `MNEMON_OPENCODE=1`. Missing or failed CLI
 calls leave the conversation usable; each call has a five-second timeout.
 
+### Pi
+
+After updating Mnemon, rerun `mnemon setup --target pi --yes` in the project,
+or add `--global` for a user-wide installation, then start a new Pi session or
+run `/reload`. Local files live in `.pi/`; global files use
+`PI_CODING_AGENT_DIR` when nonempty, otherwise the user's `.pi/agent/` directory.
+The override accepts native paths and `~/` paths; setup and eject use the same
+directory. Windows resolves the user profile even when `HOME` is unset.
+
+Pi reads its own `~/.mnemon/prompt/pi/guide.md` (or
+`$MNEMON_DATA_DIR/prompt/pi/guide.md`) and runs memory commands directly through
+its bash tool. Other integrations retain their shared `prompt/guide.md`;
+running setup for either host preserves the other guide. Older shared guides
+are never used as a Pi fallback, so refresh setup to install the new guide.
+
+Keep `mnemon` on Pi's `PATH`. The extension supports native executables and
+standard global or local npm installs on Unix and Windows, resolving npm's
+platform binary without invoking a shell or `.cmd` shim. Status requests have a
+five-second timeout and a 256 KiB output limit. Missing or failed status calls
+leave the conversation usable and show the generic memory-active message.
+
 ---
 
 ## Memory CLI Commands
@@ -400,6 +421,10 @@ Nodes are colored by category (decision, fact, insight, preference, context); ed
 | `MNEMON_JUDGE_ENDPOINT` | `http://localhost:11434` | System One base URL; requests go to `{endpoint}/v1/systemone` |
 | `MNEMON_JUDGE_API_KEY` | (none) | Bearer token for cloud System One endpoints |
 | `MNEMON_JUDGE_TIMEOUT` | `15s` | Total time budget for one judgment (Go duration) |
+| `MNEMON_EXTRACT_MODEL` | (empty = disabled) | System One extraction model (`clairic`) that `remember` and `import` ask for the entities of memories stored without any |
+| `MNEMON_EXTRACT_ENDPOINT` | (none, required) | Full URL that extraction requests are POSTed to |
+| `MNEMON_EXTRACT_API_KEY` | (none) | Bearer token for the extraction endpoint |
+| `MNEMON_EXTRACT_TIMEOUT` | `15s` | Time budget for one extraction (Go duration) |
 | `MNEMON_MAX_INSIGHTS` | `1000` | Active-insight ceiling before auto-pruning starts; `0` disables auto-pruning |
 | `MNEMON_AUTO_PRUNE_MIN_AGE` | `24h` | Minimum age before automatic pruning; accepts durations such as `24h`, integer days such as `7d`, or `0` to disable the grace period |
 
@@ -409,6 +434,14 @@ machine. Pointing `MNEMON_JUDGE_ENDPOINT` at a cloud provider sends the recall
 query and the text of the judged memories (each clipped to about 1200
 characters) to that provider. Questions are sent in requests of at most 16, each
 repeating the same state.
+
+`MNEMON_EXTRACT_MODEL` sends one request per memory stored without entities,
+with the full memory text as `state` and one `list` field named `entities`. For
+Clairic on Cloudflare Workers AI the endpoint is
+`https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/run/@cf/cloudflare/clairic`.
+Only names found in the memory as whole tokens are kept, and they replace the
+all-caps acronym guess. On failure mnemon warns once on stderr and falls back to
+heuristic extraction.
 
 Auto-prune may temporarily leave the active count above the ceiling when every
 eligible insight is still inside the grace period. Age is measured from local

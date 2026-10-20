@@ -69,6 +69,7 @@ func assertMnemondPackageGraph(t *testing.T, root string) {
 	t.Helper()
 	want := map[string][]string{
 		"internal/memory/embed":         {},
+		"internal/memory/extract":       {},
 		"internal/memory/judge":         {},
 		"internal/memory/internal/topk": {},
 		"internal/memory/model":         {},
@@ -95,10 +96,11 @@ func assertMnemondPackageGraph(t *testing.T, root string) {
 		},
 		"cmd/agency": {"internal/agency/attach", "internal/agency/client", "internal/daemon"},
 		"cmd/memory": {
-			"internal/memory/embed", "internal/memory/graph", "internal/memory/importdraft",
+			"internal/memory/embed", "internal/memory/extract", "internal/memory/graph", "internal/memory/importdraft",
 			"internal/memory/judge", "internal/memory/model", "internal/memory/search", "internal/memory/setup",
-			"internal/memory/setup/assets", "internal/memory/store",
+			"internal/memory/setup/assets", "internal/memory/store", "internal/memory/web", "web",
 		},
+		"web": {},
 	}
 	got := make(map[string]map[string]struct{}, len(want))
 	for component := range want {
