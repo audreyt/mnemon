@@ -71,6 +71,7 @@ mnemon setup --target openclaw
 mnemon setup --target pi
 mnemon setup --target nanobot --global
 mnemon setup --target hermes
+mnemon setup --target alma
 
 # 自动确认所有提示（CI 友好）
 mnemon setup --yes
@@ -82,8 +83,8 @@ mnemon setup --eject --target claude-code
 
 | 标志 | 默认值 | 说明 |
 |---|---|---|
-| `--global` | `false` | 安装到用户级配置而非项目本地（ZCode 生命周期 hooks 必须使用；MiniMax Code 安装到 `~/.minimax/`；Nanobot 推荐安装到 `~/.nanobot/workspace/`；Pi 安装到 `~/.pi/agent/`；Hermes 安装到 `~/.hermes/`；QoderWork 安装到 `~/.qoderwork/`；Kimi Code 安装到 `~/.kimi-code/` 或 `$KIMI_CODE_HOME/`；OpenCode 安装到 `~/.config/opencode/`） |
-| `--target <name>` | (自动检测) | 目标环境：`claude-code`、`codex`、`cursor`、`zcode`、`minimax-code`、`trae`、`qoder`、`qoderwork`、`codebuddy`、`workbuddy`、`kimi`、`opencode`、`openclaw`、`nanobot`、`pi` 或 `hermes` |
+| `--global` | `false` | 安装到用户级配置而非项目本地（ZCode 生命周期 hooks 必须使用；MiniMax Code 安装到 `~/.minimax/`；Nanobot 推荐安装到 `~/.nanobot/workspace/`；Pi 安装到 `~/.pi/agent/`；Hermes 安装到 `~/.hermes/`；QoderWork 安装到 `~/.qoderwork/`；Kimi Code 安装到 `~/.kimi-code/` 或 `$KIMI_CODE_HOME/`；OpenCode 安装到 `~/.config/opencode/`；Alma 固定使用 `~/.config/alma/`） |
+| `--target <name>` | (自动检测) | 目标环境：`claude-code`、`codex`、`cursor`、`zcode`、`minimax-code`、`trae`、`qoder`、`qoderwork`、`codebuddy`、`workbuddy`、`kimi`、`opencode`、`openclaw`、`nanobot`、`pi`、`hermes` 或 `alma` |
 | `--eject` | `false` | 移除 mnemon 集成 |
 | `--yes` | `false` | 自动确认所有提示 |
 
@@ -411,6 +412,9 @@ Mnemon 无需嵌入服务即可完整运行 — 所有核心功能（remember、
 
 配置的嵌入服务不可用时，重排序系统会自动将相似度权重重新分配给关键词和图信号 — 无需额外配置或降级模式标志。Mnemon 在运行时以 2 秒超时检测服务可用性。
 
+如果服务有响应，但查询嵌入生成失败（例如所选模型不存在），`recall` 会向 stderr
+输出一行警告，并继续使用不含向量相似度的检索。JSON 结果仍输出到 stdout。
+
 ### 安装
 
 Ollama 仍是默认服务：
@@ -435,6 +439,12 @@ export MNEMON_EMBED_API_KEY=sk-... # 无需认证的本地服务器可省略
 ```bash
 mnemon embed --status
 ```
+
+`embedding_available` 会使用一段简短的合成文本，验证当前配置的模型能否返回非空
+向量，采用正常嵌入请求的 30 秒超时。这个显式诊断可能加载模型，也可能产生服务商
+请求费用，但不会发送已保存的记忆。旧字段 `ollama_available` 对两种协议均保留
+服务可用性的含义，因此它可能为 `true`，而 `embedding_available` 为 `false`。
+覆盖率统计已存储的向量，不能证明当前模型仍能生成新向量。
 
 ```json
 {

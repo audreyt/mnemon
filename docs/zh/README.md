@@ -19,6 +19,12 @@
 
 <p align="center"><strong>LLM 智能体的持久记忆系统</strong> — LLM 监督式、钩子集成、四图架构。</p>
 
+<p align="center">
+  <a href="https://agentmemoryleaderboard.ai/results/cycle-2/#industry-textual">
+    <img src="../assets/aml-textual-memory-cycle-2-2026.png" width="350" alt="Mnemon 在 Agent Memory Leaderboard 2026 年第 2 轮文本记忆闭源组获第 6 名，得分 61.65" />
+  </a>
+</p>
+
 ---
 
 LLM 智能体在会话之间会遗忘一切。上下文压缩丢失关键决策，跨会话知识消失，长对话将早期信息推出窗口。
@@ -29,6 +35,12 @@ Mnemon 只发布一个 `mnemon` 可执行文件，同时提供两套相互独立
 Memory 命令保存跨会话知识；Preview 阶段的 `mnemon agency ...` 为项目内 Agent
 提供持久、受约束的协作状态。Agency 以 Pi 为首个 Runtime 集成，详情见
 [Agency 指南](AGENCY.md)。
+
+本分支新增可选的 [Memory Agent 与 AML 后端](../memory-service.md)，采用 v0.3.4
+参评实现。现有 `remember`、`recall`、`search`、`setup`、hooks 和 Web 功能继续使用
+原有 Memory 与 `mnemon.db`；新引擎需要显式调用并单独配置，不自动迁移数据或切换默认链路。
+本次公开包含必要的 AML 接口、运行保障及日志、指标、追踪和只读检查能力，不包含独立控制台、
+前端 UI/UX、界面原型或私有评测数据。提交 PR 不会更新已发布的 CLI 或 npm 版本。
 
 > **Claude Max / Pro 订阅用户？** Mnemon 完全通过你现有的订阅运作——不需要额外的 API 密钥。你的 LLM 订阅*本身*就是智能层。两条命令即可完成。
 
@@ -238,7 +250,7 @@ mnemon setup --target pi --yes
 
 一条命令将 mnemon skill、prompt 文件和 Pi TypeScript extension 部署到
 `.pi/`。这个 extension 会把 Mnemon 的 lifecycle reminder 映射到 Pi 事件
-（`resources_discover`、`before_agent_start`、`agent_end`、
+（`resources_discover`、`before_agent_start`、
 `session_before_compact`）。启动新的 Pi session 或运行 `/reload` 即可激活。
 
 ### [Hermes Agent](https://github.com/NousResearch/hermes-agent)
@@ -251,6 +263,22 @@ mnemon setup --target hermes --yes
 `~/.hermes/`。该集成使用 Hermes 原生生命周期 hooks：
 `on_session_start`、`pre_llm_call`、`post_llm_call`，以及可选的
 `on_session_finalize`。Hermes 可能会在首次运行时提示批准这些 shell hooks。
+
+### [Alma](https://alma.now)
+
+```bash
+mnemon setup --target alma --yes
+```
+
+一条命令将 mnemon skill、`mem` shim 和一个 `app.ready` hook 部署到
+`~/.config/alma/`。Alma 的 hook stdout 不会进入模型上下文——只消费最后一行
+JSON 里的 `decision`、`reason` 和 `updatedInput`——所以这个集成刻意与生命周期
+hook 类的目标不同：hook 只做一件事（刷新 `MEMORY.md` 里由 mnemon 生成的区块，
+Alma 本来就会把它注入每一轮的 system prompt），召回交给模型通过 skill 自行决定。
+区块由 `<!-- mnemon:begin -->` / `<!-- mnemon:end -->` 界定，标记之外的每个字节
+都原样保留，因为 Alma 自己的提示词也会让模型写同一个文件。
+
+Alma 没有项目级 hook 配置，因此该目标仅支持用户级安装。
 
 ### [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 

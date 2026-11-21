@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Optional v0.3.4 Memory Agent/AML backend: original records, source-linked
+  consolidation, evidence retrieval, and operational metrics, logs and traces.
+  Existing Memory commands and databases retain the public CLI behavior.
+  The separate hosted frontend and UI/UX are not part of this source snapshot.
+- `mnemon setup --target alma` installs a skill, a `mem` shim, and one
+  `app.ready` hook into `~/.config/alma/`. Alma does not inject hook stdout into
+  the model context, so the integration does not use the lifecycle-hook shape:
+  the hook only refreshes a marker-delimited block inside `MEMORY.md`, which
+  Alma already injects into its system prompt each request, and recall stays a
+  decision the host model makes through the skill. The block is rewritten only
+  when its content changes, so an unchanged start does not invalidate Alma's
+  prompt prefix. `mnemon setup --eject --target alma` removes the block, the
+  skill, the shim, and the hook, keeping any backups left in the bridge
+  directory.
 - `npm install --global @mnemon-dev/mnemon` is now the canonical CLI install
   path. Tagged releases publish pinned native artifacts for macOS, Linux, and
   Windows before advancing the npm `latest` or `next` channel.
@@ -64,6 +78,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `mnemon setup --target kimi` on Windows registers each hook as
+  `"<Git bash.exe>" "<script.sh>"` instead of a bare `.sh` path. Kimi Code runs
+  hook commands natively on Windows, so the bare path failed under `cmd` or
+  opened a Git Bash window on every hook event. Other platforms are unchanged.
 - The generated Homebrew cask no longer emits the deprecated `postflight`
   stanza. `brew` commands that load the cask printed "Calling `postflight` is
   deprecated! Use `postflight_steps` instead." on every invocation. The
@@ -73,6 +91,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   paths, and no longer admits ordinary words written in capitals (`NEVER`,
   `ONLY`, `NOTE`, `FIXED`) as acronyms. Such tokens linked unrelated memories
   through entity edges.
+- The Pi extension no longer draws the full Mnemon guide into the conversation
+  and repeats it on every turn. It injects the guide once per session as a
+  hidden message (Pi still passes it to the model), then a one-line reminder on
+  later turns, and the per-reply "Consider whether this exchange warrants
+  durable memory" notification is gone. The extension looks for the guide in
+  the current session branch, so the full guide is sent again in a new
+  session, after compaction or `/tree` navigation removes it from the
+  conversation, and whenever the branch cannot be read.
 
 ## [0.2.7] - 2026-09-01
 
