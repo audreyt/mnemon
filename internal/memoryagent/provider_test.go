@@ -1356,8 +1356,8 @@ func TestSystemOneProviderSupportsKarpoDecision(t *testing.T) {
 			if p.MaxQuestions() != 128 {
 				t.Fatalf("MaxQuestions = %d, want 128", p.MaxQuestions())
 			}
-			if _, _, err := p.Complete(context.Background(), "s", "p"); err == nil {
-				t.Fatal("systemone provider accepted Complete")
+			if _, _, err := p.Complete(context.Background(), "s", "p"); err == nil || !strings.Contains(err.Error(), "systemone is a decision model") {
+				t.Fatalf("systemone Complete err = %v, want systemone decision-model error", err)
 			}
 
 			answers, usage, err := p.Decide(context.Background(), "evidence", map[string]Question{"a": binary("Relevant?")})

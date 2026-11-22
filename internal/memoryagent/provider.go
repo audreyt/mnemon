@@ -454,7 +454,11 @@ func (p *Provider) complete(ctx context.Context, system, prompt string, jsonOnly
 // limit is not checked; it fails as before.
 func (p *Provider) completion(ctx context.Context, system, prompt string, jsonOnly bool, callLimit int, check func(string) error) (string, Usage, cacheEntry, error) {
 	if isDecisionKind(p.config.Kind) {
-		return "", Usage{}, cacheEntry{}, errors.New("JEV is a decision model, not a completer")
+		name := p.config.Kind
+		if name == "jev" {
+			name = "JEV"
+		}
+		return "", Usage{}, cacheEntry{}, fmt.Errorf("%s is a decision model, not a completer", name)
 	}
 	maxTokens := 1024
 	if jsonOnly {
