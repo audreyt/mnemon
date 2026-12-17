@@ -529,6 +529,43 @@ and does not establish that the current model can produce new ones.
 `ollama_available` is retained for compatibility with existing scripts;
 new integrations should use `embedding_available` and `protocol`.
 
+### Local shadow ranking (fleet build)
+
+Use a private journal to compare proposals without changing what recall returns.
+Initialize once with a Venn rank-16 binary head exported as JSON matrices
+(`left`: 16 x 8, `right`: 16 x 2). In field order the inputs are a constant,
+automatic source, reciprocal rank, reciprocal set size, then the mean, minimum,
+maximum and population deviation of cosine similarity to the other candidates.
+The margin is used minus skipped, not a probability. All stored vectors must come
+from the same model and settings.
+
+```sh
+mnemon shadow enable --seed /path/to/seed.json
+mnemon shadow review --limit 5
+mnemon shadow feedback EVENT --used ID --skipped OTHER_ID
+mnemon shadow feedback EVENT --unknown ID
+mnemon shadow status
+mnemon shadow disable
+mnemon shadow enable  # resume the existing journal
+```
+
+Direct smart recall records eligible candidates when enabled. Ordinary
+`--readonly recall` never records. The OmO bridge instead submits final IDs
+via the explicit `--readonly shadow observe --source auto -- ID...` operation:
+it reads the memory database without modifying it and writes only the journal.
+The bridge can be disabled separately with `OMO_MNEMON_SHADOW=0`.
+Missing or incompatible embeddings skip the comparison. Use full IDs from
+`review`; look up their content separately with `mnemon show ID`.
+
+The private `shadow/<store>.sqlite3` under the data root keeps the latest 2,048
+events (IDs, source, ranks, features, margins, generation and labels), never
+memory bodies or query text. Labels start unknown. Only explicit used/skipped
+labels train the model. Every 16 label changes, or on `shadow train`, refit
+from the original seed on the latest 1,024 reviewed candidates when both
+classes are available. Corrections and withdrawals refit immediately or reset
+to the seed if one class is missing. Each generation is scored only on later,
+fully reviewed events with both classes present. No generation is promoted.
+
 ### Triage recalled IDs with examples (experimental)
 
 Suppose a release checklist was useful for this task, but a similar checklist

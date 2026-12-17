@@ -461,6 +461,12 @@ mnemon embed --status
 为兼容现有脚本，`ollama_available` 字段会继续保留；新集成应使用
 `embedding_available` 和 `protocol`。
 
+### 本机影子排序（机群版本）
+
+用 `mnemon shadow enable --seed /path/to/seed.json` 初始化。`mnemon shadow review` 查看实际顺序、候选顺序和事件编号。用 `mnemon shadow feedback EVENT --used ID --skipped OTHER_ID` 标注；`--unknown ID` 撤回。未标注不算拒绝。每 16 次标签变化自动重新拟合，也可以用 `mnemon shadow train` 提前执行。`mnemon shadow status` 按代比较后续完整标注的事件，不会自动改变召回。`mnemon shadow disable` 暂停，`mnemon shadow enable` 恢复。
+
+每个库在数据目录下单独保存 `shadow/<store>.sqlite3`，最多保留 2,048 次事件。仅记录 ID、排名、统计特征、分数、来源、代次与标签，不记录查询或记忆正文。普通 `--readonly recall` 不写入；显式 `--readonly shadow observe` 只写影子日志。OmO 可用 `OMO_MNEMON_SHADOW=0` 关闭旁路。
+
 ### 根据先例筛选召回的 ID（实验性）
 
 例如，这次任务用上了本产品的发布清单，却主动跳过了另一款产品的类似清单。

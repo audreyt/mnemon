@@ -37,6 +37,7 @@ DETERMINISTIC_PKGS := \
 	./internal/memory/internal/topk \
 	./internal/memory/model \
 	./internal/memory/search \
+	./internal/memory/shadow \
 	./internal/memory/setup \
 	./internal/memory/setup/assets \
 	./internal/memory/store \

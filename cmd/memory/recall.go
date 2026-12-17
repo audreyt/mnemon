@@ -223,6 +223,7 @@ meta.intent and meta.intent_source (auto or override). --basic bypasses intent.`
 			_ = db.IncrementAccessCount(r.Insight.ID)
 		}
 		db.LogOp("recall", "", fmt.Sprintf("q=%s hits=%d", keyword, len(resp.Results)))
+		observeCLI(db, resp.Results)
 
 		if recVerbose {
 			return enc.Encode(resp)

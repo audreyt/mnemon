@@ -82,6 +82,7 @@ func assertMnemondPackageGraph(t *testing.T, root string) {
 		"internal/safety":               {},
 		"internal/memory/importdraft":   {"internal/memory/model"},
 		"internal/memory/store":         {"internal/memory/embed", "internal/memory/model"},
+		"internal/memory/shadow":        {"internal/memory/embed", "internal/memory/store"},
 		// Keep native CLI helpers independent from the frozen AML retrieval primitives.
 		"internal/memory/search": {
 			"internal/memory/embed", "internal/memory/internal/topk", "internal/memory/model", "internal/memory/store",
@@ -107,6 +108,7 @@ func assertMnemondPackageGraph(t *testing.T, root string) {
 			"internal/aml", "internal/localrpc", "internal/memory/embed", "internal/memory/extract",
 			"internal/memory/graph", "internal/memory/importdraft", "internal/memory/judge", "internal/memory/model",
 			"internal/memory/search", "internal/memory/service", "internal/memory/setup",
+			"internal/memory/shadow",
 			"internal/memory/setup/assets", "internal/memory/store", "internal/memory/web", "internal/memoryagent",
 			"internal/records", "web",
 		},
